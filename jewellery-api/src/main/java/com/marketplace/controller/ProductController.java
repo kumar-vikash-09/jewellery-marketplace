@@ -1,16 +1,20 @@
 package com.marketplace.controller;
 
 import com.marketplace.dto.request.ProductCreateRequest;
+import com.marketplace.dto.request.ProductUpdateRequest;
 import com.marketplace.dto.response.ProductResponse;
 import com.marketplace.service.ProductService;
+
 import jakarta.validation.Valid;
+
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
 @RestController
-@RequestMapping("/api/Products")
+@RequestMapping("/api/products")
 public class ProductController {
 
     private final ProductService productService;
@@ -19,11 +23,27 @@ public class ProductController {
         this.productService = productService;
     }
 
-    @PostMapping("/products")
+    @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ProductResponse createProduct(@Valid @RequestBody ProductCreateRequest request) {
-        ProductResponse response = productService.createProduct(request);
-        return response;
+
+        return productService.createProduct(request);
+    }
+
+    @PutMapping("/{id}")
+    public ProductResponse updateProduct(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductUpdateRequest request) {
+
+        return productService.updateProduct(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteProduct(@PathVariable Long id) {
+
+        productService.deleteProduct(id);
+
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/{id}")
@@ -44,7 +64,6 @@ public class ProductController {
     @GetMapping("/shop/{shopId}")
     public List<ProductResponse> getByShop(
             @PathVariable Long shopId) {
-
         return productService.getProductsByShop(shopId);
     }
 
@@ -57,6 +76,7 @@ public class ProductController {
 
     @GetMapping("/search")
     public List<ProductResponse> searchProducts(@RequestParam String keyword) {
+
         return productService.searchProducts(keyword);
     }
 }

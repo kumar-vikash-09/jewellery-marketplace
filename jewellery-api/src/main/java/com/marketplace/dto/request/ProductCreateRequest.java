@@ -22,6 +22,7 @@ public class ProductCreateRequest {
     @Size(max = 200)
     private String name;
 
+    @NotBlank
     @Size(max = 2000)
     private String description;
 
