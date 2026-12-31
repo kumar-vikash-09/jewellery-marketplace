@@ -5,6 +5,8 @@ import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import com.marketplace.enums.MetalType;
+import com.marketplace.enums.Purity;
 
 import java.math.BigDecimal;
 
@@ -15,7 +17,6 @@ import java.math.BigDecimal;
 @NoArgsConstructor
 @AllArgsConstructor
 public class Product {
-
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,6 +36,20 @@ public class Product {
     private boolean isActive = true;
 
     private Integer stockQuantity;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "metal_type", length = 30)
+    private MetalType metalType;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "purity", length = 30)
+    private Purity purity;
+
+    @Column(name = "gross_weight_grams", precision = 10, scale = 3)
+    private BigDecimal grossWeightGrams;
+
+    @Column(name = "making_charges", precision = 12, scale = 2)
+    private BigDecimal makingCharges;
 
     @Column(unique = true)
     private String sku;
