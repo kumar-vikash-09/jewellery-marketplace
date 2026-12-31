@@ -16,6 +16,13 @@ import com.marketplace.repository.UserRepository;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import com.marketplace.dto.request.ProductUpdateRequest;
+import com.marketplace.specification.ProductSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
+import java.math.BigDecimal;
+import com.marketplace.dto.request.ProductStatusUpdateRequest;
+import com.marketplace.dto.request.ProductStockUpdateRequest;
 
 import java.util.List;
 
@@ -158,6 +165,83 @@ public class ProductService {
         validateSellerShop(product.getShop().getId());
 
         productRepository.delete(product);
+    }
+
+    public Page<ProductResponse> getActiveProducts(
+            Pageable pageable) {
+
+        return productRepository
+                .findByIsActiveTrue(pageable)
+                .map(productMapper::toResponse);
+    }
+
+    public Page<ProductResponse> filterProducts(
+            Long categoryId,
+            Long shopId,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            String keyword,
+            Pageable pageable) {
+
+        // Validate price range
+        if (minPrice != null && maxPrice != null
+                && minPrice.compareTo(maxPrice) > 0) {
+            throw new IllegalArgumentException(
+                    "Minimum price cannot be greater than maximum price");
+        }
+
+        // Build dynamic filtering conditions
+        Specification<Product> specification = ProductSpecification.filterProducts(
+                categoryId,
+                shopId,
+                minPrice,
+                maxPrice,
+                keyword);
+
+        // Execute database query with pagination
+        Page<Product> products = productRepository.findAll(specification, pageable);
+
+        // Convert Product entities into ProductResponse DTOs
+        return products.map(productMapper::toResponse);
+    }
+
+    public ProductResponse updateProductStatus(
+            Long productId,
+            ProductStatusUpdateRequest request) {
+
+        // Find the product
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+        // Check whether the logged-in seller owns
+        // this product and has a verified shop
+        validateSellerShop(product.getShop().getId());
+
+        // Update product visibility
+        product.setActive(request.getActive());
+
+        // Save changes
+        Product updatedProduct = productRepository.save(product);
+
+        return productMapper.toResponse(updatedProduct);
+    }
+
+    public ProductResponse updateProductStock(Long productId, ProductStockUpdateRequest request) {
+        // Find the product
+        Product product = productRepository.findById(productId)
+                .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
+
+        // 2. Verify seller ownership and shop verification
+        validateSellerShop(product.getShop().getId());
+
+        // 3. Update stock quantity
+        product.setStockQuantity(request.getStockQuantity());
+
+        // 4. Save updated product
+        Product updatedProduct = productRepository.save(product);
+        // 5. Return updated product details
+        return productMapper.toResponse(updatedProduct);
+
     }
 
 }

@@ -10,7 +10,14 @@ import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
+import org.springframework.data.domain.Sort;
+import com.marketplace.dto.request.ProductStatusUpdateRequest;
+import com.marketplace.dto.request.ProductStockUpdateRequest;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -79,4 +86,52 @@ public class ProductController {
 
         return productService.searchProducts(keyword);
     }
+
+    @GetMapping("/page")
+    public Page<ProductResponse> getPaginatedProducts(
+            @PageableDefault(page = 0, size = 12, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return productService.getActiveProducts(pageable);
+    }
+
+    @GetMapping("/filter")
+    public Page<ProductResponse> filterProducts(
+
+            @RequestParam(required = false) Long categoryId,
+
+            @RequestParam(required = false) Long shopId,
+
+            @RequestParam(required = false) BigDecimal minPrice,
+
+            @RequestParam(required = false) BigDecimal maxPrice,
+
+            @RequestParam(required = false) String keyword,
+
+            @PageableDefault(page = 0, size = 12, sort = "id", direction = Sort.Direction.DESC) Pageable pageable) {
+
+        return productService.filterProducts(
+                categoryId,
+                shopId,
+                minPrice,
+                maxPrice,
+                keyword,
+                pageable);
+    }
+
+    @PatchMapping("/{id}/status")
+    public ProductResponse updateProductStatus(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductStatusUpdateRequest request) {
+
+        return productService.updateProductStatus(id, request);
+    }
+
+    @PatchMapping("/{id}/stock")
+    public ProductResponse updateProductStock(
+            @PathVariable Long id,
+            @Valid @RequestBody ProductStockUpdateRequest request) {
+
+        return productService.updateProductStock(id, request);
+    }
+
 }
